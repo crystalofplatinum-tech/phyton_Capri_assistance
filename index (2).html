@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python com a Capri</title>
+<style>
+:root{--bg:#0f1419;--pn:#182028;--ln:#2a3642;--tx:#d6dde4;--gr:#35e07f;--pk:#ff2d6f;--bl:#2b6fff;--rd:#ff7b72;--ye:#e3b341}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--tx)}
+body{display:flex;flex-direction:column;font:15px/1.5 system-ui,sans-serif;overflow:hidden}
+.mono,#ed,#gu,#o{font:16px/24px ui-monospace,Menlo,Consolas,'Courier New',monospace}
+header{display:flex;gap:10px;align-items:center;padding:7px 14px;background:var(--pn);border-bottom:1px solid var(--ln);flex-shrink:0;flex-wrap:wrap}
+header b{color:var(--gr);font-size:16px}#st{margin-left:auto;color:var(--ye);font-size:13px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:5px 13px;color:#fff;background:#38434f}
+button:hover:not(:disabled){background:#46535f}button:disabled{opacity:.45;cursor:not-allowed}
+#run{background:#2ea043;font-weight:700}#run:hover:not(:disabled){background:#3fb552}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid #79c0ff;outline-offset:1px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+#left{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0}
+#ew{flex:1.2;display:flex;min-height:80px;background:#12181e;border-bottom:2px solid var(--ln);overflow:hidden}
+#gu{margin:0;padding:12px 8px 12px 6px;min-width:3.4ch;text-align:right;color:#5b6773;background:#0d1217;overflow:hidden;user-select:none}
+#gu div.e{color:var(--rd);background:#3a1519}#gu div.w{color:var(--ye)}
+#ed{flex:1;border:0;resize:none;background:none;color:#e6edf3;padding:12px 14px 12px 10px;white-space:pre;overflow:auto;tab-size:4;outline-offset:-2px}
+#o{flex:1;overflow:auto;padding:8px 14px}
+.l{white-space:pre-wrap;word-break:break-word}.e{color:var(--rd)}.s{color:#79c0ff}.u{color:var(--gr)}
+#side{display:flex;flex-direction:column;min-height:0;background:#141b22;border-left:1px solid var(--ln)}
+#hero{display:flex;gap:8px;align-items:center;padding:8px 10px 2px}
+#bot{width:104px;flex-shrink:0;overflow:visible}
+#bubble{position:relative;flex:1;background:#2a3642;color:#fff;padding:8px 11px;border-radius:4px 14px 14px 14px;font-weight:600;border-left:3px solid var(--pk)}
+.bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.hair{animation:jit 1.1s steps(2) infinite}@keyframes jit{50%{transform:translate(1.2px,-1px) rotate(.8deg)}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mm,.brow{display:none}
+#bot[data-mood=idle] .m-idle,#bot[data-mood=think] .m-idle,#bot[data-mood=happy] .m-happy,#bot[data-mood=worry] .m-worry,#bot[data-mood=wait] .m-wait{display:inline}
+#bot[data-mood=worry] .brow{display:inline}#bot[data-mood=think] .bob{animation-duration:.6s}#bot[data-mood=happy] .hair{animation-duration:.45s}
+.ph{padding:4px 10px;background:#1b252e;color:#8b98a5;font-size:13px;border-top:1px solid var(--ln)}
+#probs{list-style:none;margin:0;padding:0;max-height:90px;overflow:auto;font-size:13px}
+#probs li{padding:3px 10px;cursor:pointer;border-left:3px solid var(--ye)}#probs li.e{border-color:var(--rd)}#probs li:hover{background:#1f2b35}#probs li.n{cursor:default;border-color:transparent;color:#7d8790}
+#chat{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--ln)}
+.msg{padding:7px 10px;border-radius:10px;max-width:95%;word-break:break-word;font-size:14px}
+.msg.bot{background:#232f3a;align-self:flex-start;border-left:3px solid var(--gr)}.msg.me{background:#17406b;align-self:flex-end}
+.msg pre{background:#0f1419;padding:6px 8px;border-radius:5px;overflow:auto;margin:5px 0;font:12px ui-monospace,monospace}
+.msg code{background:#0f1419;padding:0 4px;border-radius:3px;font:12px ui-monospace,monospace;color:var(--ye)}
+#chips{display:flex;gap:5px;flex-wrap:wrap;padding:4px 10px}#chips button{font-size:12px;border-radius:12px;padding:3px 10px;background:#2a3642}
+#ask{display:flex;gap:6px;padding:4px 10px 6px}
+#ask textarea{flex:1;resize:none;height:38px;background:#0f1419;border:1px solid var(--ln);border-radius:6px;color:#fff;padding:6px 8px;font:inherit}
+#ask button{background:var(--pk);font-weight:700}
+#tbar{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#0d1217;border-bottom:1px solid var(--ln);padding:4px 8px;flex-shrink:0}
+#tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0;flex:1}
+.tab{display:inline-flex;align-items:center;gap:5px;background:#182028;color:#8b98a5;border:1px solid transparent;border-radius:6px;padding:3px 8px;font-size:13px;cursor:pointer;white-space:nowrap;user-select:none}
+.tab:hover{color:var(--tx);background:#1f2933}
+.tab.on{background:#12181e;color:var(--gr);border-color:var(--ln);font-weight:600}
+.tab .tact{opacity:.55;font-size:12px;padding:0 2px;border-radius:3px}
+.tab .tact:hover{opacity:1;background:#2a3642;color:#fff}
+.tab-in{background:#0f1419;color:#fff;border:1px solid #79c0ff;border-radius:4px;font:13px ui-monospace,monospace;width:110px;padding:1px 4px}
+#tab-add{background:#1b252e;color:var(--gr);border:1px solid var(--ln);padding:2px 8px;font-size:14px;font-weight:700;border-radius:6px;flex-shrink:0}
+#tab-add:hover{background:#2a3642}
+#tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#kbd-w,#pkg-w,#ai-w{position:relative;display:inline-flex}
+#kbd-b,#pkg-b,#ai-b{background:#1b252e;border:1px solid var(--ln);padding:3px 8px;font-size:12px;opacity:.75;transition:.2s;color:#8b98a5;border-radius:6px}
+#kbd-b:hover,#pkg-b:hover,#ai-b:hover{opacity:1;color:var(--tx)}
+#ai-b{border-radius:12px;background:#2a3642;color:var(--tx);opacity:1}
+.pop{display:none;position:absolute;z-index:20;background:#1b252e;border:1px solid var(--ln);border-radius:8px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.65)}
+.pop.on{display:flex;flex-direction:column;gap:6px}
+#kbd-p{top:calc(100% + 5px);right:0;flex-direction:row;flex-wrap:wrap;width:146px;padding:6px;gap:4px}
+#kbd-p button{background:var(--bg);color:var(--ye);border:1px solid var(--ln);width:26px;height:26px;padding:0;font-family:ui-monospace,monospace;font-size:14px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+#kbd-p button:hover{background:#2a3642;border-color:var(--ye)}
+#pkg-p{top:calc(100% + 5px);right:0;width:240px;font-size:12px;color:var(--tx)}
+#pkg-row{display:flex;gap:5px}
+#pkg-in{flex:1;min-width:0;background:#0f1419;border:1px solid var(--ln);border-radius:5px;color:#fff;padding:4px 7px;font-size:12px}
+#pkg-go{background:var(--bl);padding:4px 9px;font-size:12px;font-weight:600}
+#pkg-chips{display:flex;flex-wrap:wrap;gap:4px}
+#pkg-chips button{background:#0f1419;border:1px solid var(--ln);color:#8b98a5;font-size:11px;padding:2px 6px;border-radius:4px}
+#pkg-chips button:hover{color:var(--gr);border-color:var(--gr)}
+#pkg-st{color:#8b98a5;font-size:11px;min-height:14px}
+#ai-p{bottom:calc(100% + 6px);right:0;width:275px;max-width:86vw;font-size:12px;color:var(--tx)}
+#ai-p label{color:#8b98a5;font-size:11px;margin-bottom:-2px}
+#ai-p select,#ai-p input{width:100%;background:#0f1419;border:1px solid var(--ln);border-radius:5px;color:#fff;padding:5px 7px;font-size:12px}
+#ai-p small{color:#7d8790;font-size:11px;line-height:1.3}
+@media(max-width:900px){main{display:flex;flex-direction:column}#side{height:48%;border-left:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <b>Python com a Capri</b>
+  <button id="run" onclick="run()" disabled>▶ Executar (Ctrl+Enter)</button>
+  <button onclick="$('o').innerHTML=''">Limpar saída</button>
+  <button onclick="reset()" title="Esquece as variáveis criadas antes">Reiniciar variáveis</button>
+  <span id="st">Carregando…</span>
+  <span id="savelbl" style="color:#8b98a5;font-size:12px">—</span>
+</header>
+<main>
+  <section id="left">
+    <div id="tbar">
+      <div id="tabs" role="tablist" aria-label="Arquivos do projeto"></div>
+      <button id="tab-add" onclick="newTab()" title="Criar novo arquivo">+ Aba</button>
+      <div id="tools">
+        <div id="pkg-w">
+          <button id="pkg-b" onclick="togglePop('pkg-p',event)" title="Instalar bibliotecas do Python">📦 Pacotes</button>
+          <div id="pkg-p" class="pop" onclick="event.stopPropagation()">
+            <b>Instalar biblioteca (pip)</b>
+            <div id="pkg-row">
+              <input id="pkg-in" placeholder="Ex: requests, numpy…" onkeydown="if(event.key==='Enter')installPkg()">
+              <button id="pkg-go" onclick="installPkg()">Instalar</button>
+            </div>
+            <div id="pkg-chips">
+              <button onclick="installPkg('numpy')">numpy</button>
+              <button onclick="installPkg('requests')">requests</button>
+              <button onclick="installPkg('beautifulsoup4')">bs4</button>
+              <button onclick="installPkg('scikit-learn')">sklearn</button>
+              <button onclick="installPkg('colorama')">colorama</button>
+            </div>
+            <div id="pkg-st">Pronto para baixar pacotes Python.</div>
+          </div>
+        </div>
+        <div id="kbd-w">
+          <button id="kbd-b" onclick="togglePop('kbd-p',event)" title="Teclado de símbolos">⌨️ Sinais</button>
+          <div id="kbd-p" class="pop" onmousedown="event.preventDefault();if(event.target.tagName==='BUTTON'){ins(event.target.textContent);document.getElementById('ed').focus()}">
+            <button>{</button><button>}</button><button>[</button><button>]</button><button>(</button><button>)</button>
+            <button>'</button><button>"</button><button>:</button><button>=</button><button>&lt;</button><button>&gt;</button>
+            <button>+</button><button>-</button><button>*</button><button>/</button><button>\</button><button>#</button>
+            <button>_</button><button>@</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="ew"><pre id="gu"></pre><textarea id="ed" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código Python">nome = input("Qual é o seu nome? ")
+print("Olá,", nome)
+
+for i in range(3):
+    print("Contando:", i)
+</textarea></div>
+    <div id="o" aria-live="polite"></div>
+  </section>
+  <aside id="side">
+    <div id="hero">
+      <svg id="bot" viewBox="0 0 120 134" data-mood="idle" aria-label="Capri, sua mentora">
+        <g class="bob">
+          <g class="hair">
+            <polygon points="60,2 70,22 94,6 86,32 116,24 98,50 120,68 92,72 102,100 74,82 60,108 46,82 18,100 28,72 0,68 22,50 4,24 34,32 26,6 50,22" fill="#9b1237"/>
+            <polygon points="62,8 70,26 90,12 84,34 108,30 94,52 112,68 88,70 96,92 72,80 60,98 48,80 26,92 32,70 8,68 26,52 12,30 36,34 30,12 52,26" fill="#ff2d6f"/>
+          </g>
+          <polygon points="30,42 38,16 52,42" fill="#0b0b0f"/><polygon points="90,42 82,16 68,42" fill="#0b0b0f"/>
+          <polygon points="28,40 92,40 86,80 60,94 34,80" fill="#35e07f" stroke="#0b0b0f" stroke-width="3" stroke-linejoin="round"/>
+          <polygon points="46,44 60,58 46,72 32,58" fill="#0b0b0f"/><polygon points="74,44 88,58 74,72 60,58" fill="#0b0b0f" opacity=".0"/><polygon points="74,44 88,58 74,72 60,58" fill="#0b0b0f"/>
+          <g class="eyes"><circle cx="46" cy="58" r="9" fill="#fff"/><circle cx="46" cy="58" r="7" fill="#2b6fff"/><circle cx="46" cy="58" r="3.3" fill="#0b0b0f"/><circle cx="47.5" cy="56" r="1.8" fill="#fff"/>
+            <circle cx="74" cy="58" r="9" fill="#fff"/><circle cx="74" cy="58" r="7" fill="#2b6fff"/><circle cx="74" cy="58" r="3.3" fill="#0b0b0f"/><circle cx="75.5" cy="56" r="1.8" fill="#fff"/></g>
+          <g class="brow" stroke="#0b0b0f" stroke-width="4" stroke-linecap="round"><path d="M34 46 L54 52"/><path d="M86 46 L66 52"/></g>
+          <path class="mm m-idle" d="M46 78 L51 74 L56 79 L61 74 L66 79 L71 74 L74 77" fill="none" stroke="#0b0b0f" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon class="mm m-happy" points="42,72 78,72 72,88 66,80 60,89 54,80 48,88" fill="#fff" stroke="#0b0b0f" stroke-width="2.5" stroke-linejoin="round"/>
+          <path class="mm m-worry" d="M46 84 Q52 74 58 82 Q64 74 74 84" fill="none" stroke="#0b0b0f" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse class="mm m-wait" cx="60" cy="79" rx="5" ry="6" fill="#0b0b0f"/>
+          <polygon points="42,96 78,96 88,132 32,132" fill="#0b0b0f"/><polygon points="56,96 64,96 72,132 52,132" fill="#ff2d6f"/>
+          <text x="60" y="124" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#35e07f">py</text>
+        </g>
+      </svg>
+      <div id="bubble">Oi, eu sou a Capri! 💥 Escreve aí que eu cuido do caos.</div>
+    </div>
+    <div class="ph" id="phd">Problemas</div>
+    <ul id="probs"></ul>
+    <div id="chat"></div>
+    <div id="chips">
+      <button onclick="review()">🔍 Revisar</button>
+      <button onclick="explainLast()">🧐 Explicar erro</button>
+      <button onclick="tip()">💡 Dica</button>
+      <div id="ai-w">
+        <button id="ai-b" onclick="togglePop('ai-p',event)" title="Escolher modelo e chave de API">🤖 IA: <span id="ai-lbl">Grátis</span></button>
+        <div id="ai-p" class="pop" onclick="event.stopPropagation()">
+          <label for="ai-model">Modelo</label>
+          <select id="ai-model" onchange="saveAiCfg()">
+            <option value="openrouter/free">OpenRouter: Melhor Grátis (Auto)</option>
+            <option value="nvidia/nemotron-3-ultra-550b-a55b:free">OpenRouter: Nemotron 3 Ultra 550B (Free) — NVIDIA</option>
+            <option value="google/gemma-4-31b-it:free">OpenRouter: Gemma 4 31B (Free)</option>
+            <option value="meta-llama/llama-3.3-70b-instruct:free">OpenRouter: Llama 3.3 70B (Free)</option>
+            <option value="deepseek/deepseek-r1-0528:free">OpenRouter: DeepSeek R1 (Free)</option>
+            <option value="gemini-3.5-flash-lite">Google Gemini 3.5 Flash-Lite</option>
+            <option value="deepseek:deepseek-flash">DeepSeek direto: Flash</option>
+            <option value="deepseek:deepseek-v4-pro">DeepSeek direto: V4 Pro</option>
+            <option value="custom">Outro modelo (digitar ID)…</option>
+          </select>
+          <input id="ai-custom" placeholder="ID do modelo (ex: qwen/qwen3-32b:free)" oninput="saveAiCfg()" style="display:none">
+          <small>NVIDIA já está disponível acima via OpenRouter (Nemotron). O endpoint próprio da NVIDIA bloqueia chamada direta do navegador (CORS) — por isso não tem opção "NVIDIA direto".</small>
+          <label for="key">Chave da API</label>
+          <input id="key" type="password" placeholder="sk-or-/AIza/sk- conforme o provedor" oninput="saveAiCfg()">
+          <small>OpenRouter e Gemini usam a mesma chave de sempre. Para "DeepSeek direto" use uma chave criada em platform.deepseek.com/api_keys (chaves de provedores diferentes não funcionam entre si).</small>
+          <small>Crie grátis em openrouter.ai/keys, aistudio.google.com ou platform.deepseek.com</small>
+          <small style="color:var(--rd)">⚠ Essa chave fica só no seu navegador (localStorage), nunca sai daqui a não ser direto pro provedor de IA. Mas qualquer script rodando nesta página, ou o DevTools, consegue lê-la — não é um cofre. Se for usar num computador compartilhado (ex: lab da escola), clique em "Apagar meus dados" abaixo antes de sair.</small>
+          <button id="wipe-btn" onclick="wipeAll()" style="background:#3a1519;color:var(--rd);border:1px solid var(--rd);margin-top:2px">🗑 Apagar meus dados deste navegador</button>
+        </div>
+      </div>
+    </div>
+    <div id="ask"><textarea id="q" placeholder="Pergunte pra Capri…"></textarea><button onclick="send()">Ir</button></div>
+  </aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), ed=$('ed'), chat=$('chat');
+let py,runCode,busy=false,probs=[],lastErr=null,lastBad=false,moodT,lintT;
+let files={'main.py':ed.value},curFile='main.py';
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- Salvamento (localStorage) ---------- */
+let saveT=null;
+function scheduleSave(){clearTimeout(saveT);saveT=setTimeout(saveProject,400)}
+function saveProject(){
+  try{
+    files[curFile]=ed.value;
+    localStorage.setItem('capri_files',JSON.stringify(files));
+    localStorage.setItem('capri_curfile',curFile);
+    const el=$('savelbl');if(el){el.textContent='salvo ✓';el.style.color='var(--gr)'}
+  }catch(e){
+    const el=$('savelbl');if(el){el.textContent='erro ao salvar!';el.style.color='var(--rd)'}
+  }
+}
+function loadProject(){
+  try{
+    const raw=localStorage.getItem('capri_files');
+    if(!raw)return false;
+    const saved=JSON.parse(raw);
+    if(!saved||!Object.keys(saved).length)return false;
+    files=saved;
+    const savedCur=localStorage.getItem('capri_curfile');
+    curFile=(savedCur&&files.hasOwnProperty(savedCur))?savedCur:Object.keys(files)[0];
+    ed.value=files[curFile]||'';
+    return true;
+  }catch(e){return false}
+}
+function wipeAll(){
+  if(!confirm('Isso apaga seus arquivos salvos neste navegador E sua chave de API salva aqui. Não dá pra desfazer. Continuar?'))return;
+  try{
+    localStorage.removeItem('capri_files');
+    localStorage.removeItem('capri_curfile');
+    localStorage.removeItem('capri_ai_key');
+    localStorage.removeItem('capri_ai_model');
+    localStorage.removeItem('capri_ai_custom');
+  }catch(e){}
+  files={'main.py':''};curFile='main.py';ed.value='';
+  $('key').value='';
+  errLn=0;renderTabs();lint(true);gutter();
+  $('savelbl').textContent='dados apagados';$('savelbl').style.color='var(--ye)';
+  log('🗑 Tudo apagado deste navegador: arquivos e chave de API. Começando do zero.');
+}
+
+/* ---------- Popovers, Abas de Arquivos e Pacotes ---------- */
+function togglePop(id,e){
+  if(e)e.stopPropagation();
+  ['kbd-p','pkg-p','ai-p'].forEach(p=>{if(p!==id)$(p).classList.remove('on')});
+  $(id).classList.toggle('on');
+}
+document.addEventListener('click',()=>['kbd-p','pkg-p','ai-p'].forEach(p=>$(p).classList.remove('on')));
+
+function renderTabs(renaming){
+  const bar=$('tabs');bar.innerHTML='';
+  const keys=Object.keys(files);
+  keys.forEach(name=>{
+    const el=document.createElement('div');
+    el.className='tab'+(name===curFile?' on':'');
+    el.setAttribute('role','tab');
+    el.setAttribute('aria-selected',String(name===curFile));
+    if(renaming===name){
+      const inp=document.createElement('input');
+      inp.className='tab-in';inp.value=name;
+      let done=false;
+      const commit=()=>{if(done)return;done=true;finishRename(name,inp.value)};
+      const cancel=()=>{if(done)return;done=true;renderTabs()};
+      inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit()}else if(e.key==='Escape'){e.preventDefault();cancel()}};
+      inp.onblur=commit;
+      el.appendChild(inp);bar.appendChild(el);
+      setTimeout(()=>{inp.focus();const dot=name.lastIndexOf('.');inp.setSelectionRange(0,dot>0?dot:name.length)},0);
+      return;
+    }
+    const lbl=document.createElement('span');
+    lbl.textContent=name;
+    lbl.ondblclick=e=>{e.stopPropagation();renderTabs(name)};
+    el.appendChild(lbl);
+
+    const ren=document.createElement('span');
+    ren.className='tact';ren.textContent='✎';ren.title='Renomear arquivo';
+    ren.onclick=e=>{e.stopPropagation();renderTabs(name)};
+    el.appendChild(ren);
+
+    if(keys.length>1){
+      const cls=document.createElement('span');
+      cls.className='tact';cls.textContent='×';cls.title='Fechar aba';
+      cls.onclick=e=>closeTab(name,e);
+      el.appendChild(cls);
+    }
+    el.onclick=()=>switchTab(name);
+    bar.appendChild(el);
+  });
+}
+
+function switchTab(name){
+  if(!files.hasOwnProperty(name))return;
+  files[curFile]=ed.value;
+  curFile=name;
+  ed.value=files[curFile];
+  errLn=0;renderTabs();lint(true);gutter();ed.focus();saveProject();
+}
+
+function newTab(){
+  files[curFile]=ed.value;
+  let i=1;while(files['modulo'+i+'.py']!==undefined)i++;
+  const name='modulo'+i+'.py';
+  files[name]='';curFile=name;ed.value='';
+  errLn=0;renderTabs(name);lint(true);gutter();saveProject();
+}
+
+function finishRename(oldName,rawNew){
+  let clean=rawNew.trim().replace(/[\/\\:*?"<>|\s]+/g,'_');
+  if(!clean){renderTabs();return}
+  if(!clean.includes('.'))clean+='.py';
+  if(clean===oldName){renderTabs();return}
+  if(files.hasOwnProperty(clean)){
+    speak(`Já existe um arquivo "${clean}"! 😬`,'worry');
+    renderTabs();return;
+  }
+  const next={};
+  for(const k of Object.keys(files))next[k===oldName?clean:k]=files[k];
+  files=next;
+  if(curFile===oldName)curFile=clean;
+  renderTabs();ed.focus();saveProject();
+}
+
+function closeTab(name,e){
+  if(e)e.stopPropagation();
+  const keys=Object.keys(files);
+  if(keys.length<=1)return;
+  files[curFile]=ed.value;
+  const idx=keys.indexOf(name);
+  delete files[name];
+  if(curFile===name){
+    const rem=Object.keys(files);
+    curFile=rem[Math.max(0,idx-1)];
+    ed.value=files[curFile];
+  }
+  errLn=0;renderTabs();lint(true);gutter();ed.focus();saveProject();
+}
+
+async function installPkg(pkgName){
+  if(!py){out('Aguarde o Python terminar de carregar antes de instalar pacotes.','e');return}
+  const p=(pkgName||$('pkg-in').value).trim();
+  if(!p)return;
+  $('pkg-in').value='';
+  const st=$('pkg-st');
+  st.textContent=`Instalando ${p}… ⏳`;st.style.color='var(--ye)';
+  out(`📦 Instalando pacote "${p}"…`,'s');
+  speak(`Baixando ${p}… 📦`,'think');
+  try{
+    py.globals.set('_pkg_name',p);
+    await py.runPythonAsync('import micropip; await micropip.install(_pkg_name)');
+    st.textContent=`✔ ${p} instalado!`;st.style.color='var(--gr)';
+    out(`✔ Pacote "${p}" pronto para usar com import!`,'u');
+    speak(`${p} instalado! Pode importar. ✨`,'happy');
+  }catch(e){
+    st.textContent=`❌ Erro ao instalar ${p}`;st.style.color='var(--rd)';
+    out(`❌ Não consegui instalar "${p}": ${e.message||e}`,'e');
+    speak(`Deu ruim ao instalar ${p}. 😬`,'worry');
+  }
+}
+
+/* ---------- Voz da Capri ---------- */
+const V={
+ hi:'Oi, eu sou a Capri! 💥 Escreve aí que eu cuido do caos.',
+ ok:['Rodou limpinho! Caos sob controle. ✨','Zero glitches. Você arrasou!','Isso aí! Nem precisei gritar. 💥'],
+ close:['Bug é só um plot twist. 💥','Respira: todo mundo bugou um dia.','Achou, consertou. Bora!'],
+ tips:['Use f-strings: f"Olá, {nome}" mistura texto e variável sem sofrer.','Nome de variável em minusculas_com_underline fica bonito e legível (PEP 8).','Quebre o caos em funções pequenas com def.','Teste com valores esquisitos: 0, vazio, negativo. É lá que os bugs moram.','type(x) mostra o tipo de um valor. Detetive de bug!','Um print() no meio do código mostra o que está rolando.','input() sempre devolve texto. Use int() ou float() antes das contas.']};
+
+/* ---------- Saída, editor e gutter ---------- */
+function out(s,c=''){const d=document.createElement('div');d.className='l '+c;d.textContent=s;$('o').appendChild(d);$('o').scrollTop=1e9}
+function ins(s){if(!document.execCommand('insertText',false,s))ed.setRangeText(s,ed.selectionStart,ed.selectionEnd,'end')}
+ed.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return}
+  if(e.key==='Tab'){e.preventDefault();ins('    ');return}
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();
+    const p=ed.selectionStart,ls=ed.value.lastIndexOf('\n',p-1)+1,line=ed.value.slice(ls,p);
+    let ind=line.match(/^\s*/)[0];if(/:\s*$/.test(line))ind+='    ';ins('\n'+ind)}});
+let errLn=0;
+function gutter(){const n=ed.value.split('\n').length,m={};probs.forEach(p=>{if(m[p.l]!=='e')m[p.l]=p.s});if(errLn)m[errLn]='e';
+  let h='';for(let i=1;i<=n;i++)h+=`<div class="${m[i]||''}">${i}</div>`;$('gu').innerHTML=h;$('gu').scrollTop=ed.scrollTop}
+ed.addEventListener('scroll',()=>$('gu').scrollTop=ed.scrollTop);
+ed.addEventListener('input',()=>{files[curFile]=ed.value;errLn=0;gutter();clearTimeout(lintT);lintT=setTimeout(()=>lint(true),700);scheduleSave()});
+
+/* ---------- Mascote e chat ---------- */
+function speak(t,mood='idle'){$('bubble').textContent=t;$('bot').dataset.mood=mood;clearTimeout(moodT);if(mood==='happy')moodT=setTimeout(()=>$('bot').dataset.mood='idle',6000)}
+const md=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/```(?:\w+)?\n?([\s\S]*?)```/g,'<pre>$1</pre>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+function log(t,who='bot'){const d=document.createElement('div');d.className='msg '+who;d.innerHTML=md(t);chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function tip(){speak('Tenho uma dica quente! 🔥','happy');log('💡 '+pick(V.tips))}
+
+function explain(t,m){
+  const q=(m.match(/'(.+?)'/)||[])[1]||'';
+  if(/was never closed/.test(m))return `Você abriu \`${q}\` e não fechou. Procure o par que falta, às vezes na linha de cima.`;
+  if(/expected ':'/.test(m))return 'Falta o dois-pontos (:) no fim da linha de um if, for, while, def ou class.';
+  if(/unterminated string/.test(m))return 'Tem um texto com aspas abertas e sem fechar.';
+  if(/Missing parentheses/.test(m))return 'No Python 3, print precisa de parênteses: print("texto").';
+  if(/unmatched/.test(m))return 'Sobrou um parêntese, colchete ou chave de fechamento sem o de abertura.';
+  if(t==='IndentationError'||/expected an indented/.test(m))return 'Indentação torta. Todo bloco depois de ":" precisa de 4 espaços, com as linhas do bloco alinhadas.';
+  if(t==='TabError')return 'Você misturou TAB com espaços. Use só espaços.';
+  if(t==='SyntaxError')return `O Python não entendeu a escrita ("${m}"). Olhe a linha marcada e a de cima: costuma faltar aspas, vírgula, parêntese ou ":".`;
+  if(t==='NameError')return `O nome \`${q}\` não existe aí. Confira a grafia (maiúsculas contam!), se criou a variável antes de usar, ou se faltou um import.`;
+  if(t==='UnboundLocalError')return `A variável \`${q}\` é usada na função antes de receber valor. Passe como parâmetro ou atribua antes.`;
+  if(t==='ModuleNotFoundError')return `O módulo \`${q}\` não está aqui. Instale com: import micropip, depois await micropip.install("${q}") (só pacotes simples funcionam).`;
+  if(t==='ZeroDivisionError')return 'Divisão por zero. Cheque o divisor antes: if b != 0:';
+  if(t==='IndexError')return 'Você pediu uma posição que não existe. A primeira é 0 e a última é len(lista)-1.';
+  if(t==='KeyError')return `A chave ${m} não existe no dicionário. Use .get(chave) ou confira com "in".`;
+  if(t==='AttributeError')return `Esse objeto não tem isso (${m}). Confira a grafia e o tipo com type().`;
+  if(t==='FileNotFoundError')return 'Arquivo não encontrado. Aqui os arquivos só existem na memória do navegador.';
+  if(t==='RecursionError')return 'Sua função chama a si mesma sem parar. Falta um caso base (condição de parada).';
+  if(t==='ValueError'&&/invalid literal/.test(m))return 'Você tentou converter texto que não é número (ex: int("abc")). Valide a entrada ou use try/except ValueError.';
+  if(t==='TypeError'&&/concatenate|unsupported operand/.test(m))return 'Misturou tipos (texto com número). Converta com int()/str() ou use f-string. input() devolve texto!';
+  if(t==='TypeError'&&/not callable/.test(m))return 'Você usou () em algo que não é função. Uma variável pode ter o nome de uma função.';
+  if(t==='TypeError'&&/argument/.test(m))return `Número errado de argumentos na chamada (${m}).`;
+  return `${t}: ${m}. Leia a última linha do erro e olhe a linha marcada.`}
+
+function renderProbs(){const u=$('probs');u.innerHTML='';$('phd').textContent=`Problemas (${probs.length})`;
+  if(!probs.length){u.innerHTML='<li class="n">Nenhum problema. Por enquanto… 😏</li>';return}
+  probs.forEach(p=>{const li=document.createElement('li');li.className=p.s;li.textContent=`L${p.l}: ${p.m}`;li.onclick=()=>goLine(p.l);u.appendChild(li)})}
+function goLine(l,sel){const L=ed.value.split('\n');l=Math.min(l,L.length);let a=0;for(let i=0;i<l-1;i++)a+=L[i].length+1;
+  ed.focus();ed.setSelectionRange(a,sel?a+L[l-1].length:a);ed.scrollTop=Math.max(0,(l-3)*24)}
+function lint(quiet){if(!py)return[];
+  py.globals.set('_s',ed.value);
+  probs=JSON.parse(py.runPython('_lint(_s)')).map(i=>({...i,m:i.t?explain(i.t,i.m):i.m}));
+  renderProbs();gutter();const bad=probs.some(p=>p.s==='e');
+  if(quiet){if(bad&&!lastBad)speak('Eita, o código desmontou! Olha em Problemas. 🤨','worry');else if(!bad&&lastBad)speak('Sintaxe ok de novo! ✨','happy')}
+  lastBad=bad;return probs}
+function review(){if(!py)return;const p=lint();
+  log('🔍 **Revisão da Capri**\n'+(p.length?p.map(x=>`• Linha ${x.l}: ${x.m}`).join('\n'):'Não achei nada suspeito. Código limpinho!'));
+  speak(p.length?`Achei ${p.length} coisa(s) pra olhar.`:'Código limpinho! 🎉',p.length?'worry':'happy');
+  ai('Revise meu código como mentora: aponte problemas, boas práticas e uma melhoria. Não reescreva tudo.')}
+function explainLast(){if(!lastErr){log('Ainda não vi bug nenhum. Executa o código primeiro! 😈');return}
+  log('🧐 '+explain(lastErr.t,lastErr.m));ai('Explique o último erro e como eu poderia corrigir, sem entregar o código pronto.')}
+
+/* ---------- IA (OpenRouter & Gemini) ---------- */
+const SYS='Você é a Capri, mentora de Python para estudantes iniciantes: personalidade caótica, dramática e debochada, mas sempre gentil e incentivadora. Responda em português do Brasil, no máximo 120 palavras, sem palavrões. Explique o porquê do erro, dê uma pista de como achar a solução e só mostre código curto se necessário.';
+function getAiModel(){
+  const sel=$('ai-model').value;
+  return sel==='custom'?($('ai-custom').value.trim()||'openrouter/free'):sel;
+}
+function saveAiCfg(){
+  const sel=$('ai-model').value;
+  $('ai-custom').style.display=sel==='custom'?'block':'none';
+  const m=getAiModel();
+  const short=m.replace(/^deepseek:/,'').split('/').pop().replace(':free','');
+  $('ai-lbl').textContent=short.length>14?short.slice(0,13)+'…':short;
+  try{
+    localStorage.setItem('capri_ai_model',sel);
+    localStorage.setItem('capri_ai_custom',$('ai-custom').value);
+    localStorage.setItem('capri_ai_key',$('key').value);
+  }catch(_){}
+}
+function loadAiCfg(){
+  try{
+    const m=localStorage.getItem('capri_ai_model');
+    const c=localStorage.getItem('capri_ai_custom');
+    const k=localStorage.getItem('capri_ai_key');
+    if(m&&[...$('ai-model').options].some(o=>o.value===m))$('ai-model').value=m;
+    if(c)$('ai-custom').value=c;
+    if(k)$('key').value=k;
+  }catch(_){}
+  saveAiCfg();
+}
+let aiBusy=false;
+function noKeyMsg(){log('Sem chave de API eu só sei explicar erros, revisar e dar dicas locais. Clique em **🤖 IA** para escolher um modelo grátis do OpenRouter ou Gemini, cole a chave, e tente de novo! 😉');}
+async function callGemini(model,k,ctx){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(k),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:ctx}]}]})});
+  let j=null;try{j=await r.json()}catch(_){}
+  if(!r.ok){const err=new Error(j?.error?.message||('HTTP '+r.status));err.status=r.status;throw err}
+  const parts=j?.candidates?.[0]?.content?.parts;
+  if(!parts)throw new Error('Resposta vazia da Gemini (talvez bloqueada por filtro de segurança).');
+  return parts.map(p=>p.text||'').join('');
+}
+async function callOpenRouter(model,k,ctx){
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json','HTTP-Referer':location.href||'https://python-capri.edu','X-Title':'Python com a Capri'},body:JSON.stringify({model:model,messages:[{role:'system',content:SYS},{role:'user',content:ctx}]})});
+  let j=null;try{j=await r.json()}catch(_){}
+  if(!r.ok){const err=new Error(j?.error?.message||('HTTP '+r.status));err.status=r.status;throw err}
+  const msg=j?.choices?.[0]?.message?.content;
+  if(!msg)throw new Error('Resposta vazia do OpenRouter.');
+  return msg;
+}
+async function callDeepSeek(model,k,ctx){
+  const r=await fetch('https://api.deepseek.com/chat/completions',{method:'POST',headers:{'Authorization':'Bearer '+k,'Content-Type':'application/json'},body:JSON.stringify({model:model,messages:[{role:'system',content:SYS},{role:'user',content:ctx}],stream:false})});
+  let j=null;try{j=await r.json()}catch(_){}
+  if(!r.ok){const err=new Error(j?.error?.message||('HTTP '+r.status));err.status=r.status;throw err}
+  const msg=j?.choices?.[0]?.message?.content;
+  if(!msg)throw new Error('Resposta vazia da DeepSeek.');
+  return msg;
+}
+function getProvider(model){
+  if(model.startsWith('deepseek:'))return 'deepseek';
+  if(model.startsWith('gemini-')&&!model.includes('/'))return 'gemini';
+  return 'openrouter';
+}
+function aiErrorMsg(e,model){
+  const s=e.status;
+  if(s===401||s===403)return '🔑 Chave de API inválida ou sem permissão. Confira se colou certinho em **🤖 IA**.';
+  if(s===404)return `🚫 O modelo "${model}" não existe mais ou saiu do ar (catálogos de modelo grátis mudam direto). Tente "Melhor Grátis (Auto)" em **🤖 IA**.`;
+  if(s===429)return '⏳ Limite de uso grátis atingido por agora. Espera um pouco e tenta de novo, ou troca de modelo em **🤖 IA**.';
+  if(s===402)return '💳 Essa conta não tem créditos/acesso para esse modelo. Tente um modelo marcado (Free) ou troque de provedor.';
+  if(e instanceof TypeError)return '🌐 Não consegui conectar (rede da escola bloqueando, sem internet, ou CORS). Confira a conexão.';
+  return 'ℹ️ Não consegui falar com a IA ('+(e.message||e)+'). Sigo com as dicas locais.';
+}
+async function ai(q){
+  const k=$('key').value.trim();
+  if(!k){noKeyMsg();return}
+  if(aiBusy){log('Calma, ainda estou respondendo a pergunta anterior! ⏳');return}
+  aiBusy=true;
+  let model=getAiModel();
+  let provider=getProvider(model);
+  speak('Pensando… 🤔','think');
+  try{
+    files[curFile]=ed.value;
+    const outros=Object.keys(files).filter(f=>f!==curFile);
+    const extras=outros.length?'\nOutros arquivos abertos:\n'+outros.map(f=>`--- ${f} ---\n${files[f]}`).join('\n'):'';
+    const ctx=`Arquivo ativo (${curFile}):\n\`\`\`python\n${ed.value}\n\`\`\`${extras}\n${lastErr?'Último erro: '+lastErr.tb+'\n':''}Pedido do aluno: ${q}`;
+    const callFor=(prov,mdl)=>prov==='gemini'?callGemini(mdl,k,ctx):prov==='deepseek'?callDeepSeek(mdl.replace(/^deepseek:/,''),k,ctx):callOpenRouter(mdl,k,ctx);
+    let reply;
+    try{
+      reply=await callFor(provider,model);
+    }catch(e){
+      if(e.status===404&&provider==='openrouter'&&model!=='openrouter/free'){
+        log('⚠ O modelo escolhido sumiu do catálogo grátis do OpenRouter. Tentando com o roteador automático…');
+        model='openrouter/free';
+        reply=await callOpenRouter(model,k,ctx);
+      }else throw e;
+    }
+    log(reply);speak('Pronto, olha o que eu pensei!','happy');
+  }catch(e){speak('A IA não respondeu, mas eu ainda ajudo.','idle');log(aiErrorMsg(e,model))}
+  finally{aiBusy=false}
+}
+
+function send(){const v=$('q').value.trim();if(!v)return;$('q').value='';log(v,'me');
+  if(/erro|bug|n[ãa]o funciona|deu ruim/i.test(v)&&lastErr)log('🧐 '+explain(lastErr.t,lastErr.m));
+  else if(/dica|ajuda|como estudar/i.test(v))tip();
+  ai(v)}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+
+/* ---------- Python ---------- */
+const BOOT=`
+import os, sys, builtins, js, json, ast, traceback, linecache, importlib
+from pyodide.code import eval_code_async
+_ns = {"__name__": "__main__"}
+_local_files = set()
+def _reset():
+    _ns.clear()
+    _ns["__name__"] = "__main__"
+def _sync_files(files_json):
+    global _local_files
+    data = json.loads(files_json)
+    for old in list(_local_files):
+        if old not in data:
+            try:
+                if os.path.exists(old):
+                    os.remove(old)
+            except Exception:
+                pass
+    _local_files = set(data.keys())
+    for fname, content in data.items():
+        with open(fname, "w", encoding="utf-8") as f:
+            f.write(content)
+        linecache.cache[fname] = (len(content), None, content.splitlines(True), fname)
+        if fname.endswith(".py"):
+            mod_name = fname[:-3]
+            if mod_name in sys.modules:
+                del sys.modules[mod_name]
+    importlib.invalidate_caches()
+def _input(p=""):
+    js.speak("Sua vez! Digita na janelinha. ⌨️", "wait")
+    v = js.prompt(str(p))
+    v = "" if v is None else str(v)
+    print(str(p) + v)
+    js.speak("Valeu! Continuando…", "think")
+    return v
+builtins.input = _input
+async def _runcode(src, fname="main.py"):
+    linecache.cache[fname] = (len(src), None, src.splitlines(True), fname)
+    try:
+        r = await eval_code_async(src, globals=_ns, filename=fname)
+        if r is not None:
+            print(repr(r))
+        return ""
+    except SystemExit:
+        return ""
+    except BaseException as e:
+        frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename in _local_files or f.filename == fname]
+        msg = ""
+        if frames:
+            msg += "Traceback (most recent call last):\\n" + "".join(traceback.format_list(frames))
+        msg += "".join(traceback.format_exception_only(type(e), e))
+        ln = frames[-1].lineno if frames else getattr(e, "lineno", None)
+        efn = frames[-1].filename if frames else fname
+        return json.dumps({"t": type(e).__name__, "m": str(e), "l": ln, "f": efn, "tb": msg.rstrip()})
+def _lint(src):
+    try:
+        t = ast.parse(src)
+    except SyntaxError as e:
+        return json.dumps([{"l": e.lineno or 1, "m": e.msg, "t": type(e).__name__, "s": "e"}])
+    r, imp, used = [], {}, set()
+    for n in ast.walk(t):
+        if isinstance(n, ast.Import):
+            for a in n.names:
+                imp[(a.asname or a.name).split(".")[0]] = n.lineno
+        elif isinstance(n, ast.ImportFrom):
+            if n.module != "__future__":
+                for a in n.names:
+                    imp[a.asname or a.name] = n.lineno
+        elif isinstance(n, ast.Name):
+            used.add(n.id)
+        elif isinstance(n, ast.ExceptHandler) and n.type is None:
+            r.append((n.lineno, "'except:' vazio esconde até os erros que você queria ver. Use 'except Exception:'."))
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if any(isinstance(d, (ast.List, ast.Dict, ast.Set)) for d in n.args.defaults + [k for k in n.args.kw_defaults if k is not None]):
+                r.append((n.lineno, "Valor padrão mutável (lista/dicionário) em parâmetro é compartilhado entre chamadas. Use None."))
+        elif isinstance(n, ast.Compare):
+            if any(isinstance(o, (ast.Eq, ast.NotEq)) for o in n.ops) and any(isinstance(c, ast.Constant) and c.value is None for c in n.comparators):
+                r.append((n.lineno, "Para comparar com None use 'is None' / 'is not None'."))
+        elif isinstance(n, ast.While) and isinstance(n.test, ast.Constant) and n.test.value is True:
+            if not any(isinstance(x, (ast.Break, ast.Return)) for x in ast.walk(n)):
+                r.append((n.lineno, "'while True' sem 'break' nem 'return': o loop nunca acaba e trava a aba."))
+        elif isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Div)):
+            for a, b in ((n.left, n.right), (n.right, n.left)):
+                if isinstance(a, ast.Call) and getattr(a.func, "id", "") == "input" and isinstance(b, ast.Constant) and isinstance(b.value, (int, float)):
+                    r.append((n.lineno, "input() devolve texto. Use int(input(...)) ou float(input(...)) antes de fazer contas."))
+    for k, l in imp.items():
+        if k != "*" and k not in used:
+            r.append((l, "Import '" + k + "' não está sendo usado."))
+    return json.dumps([{"l": l, "m": m, "s": "w"} for l, m in sorted(r)])
+`;
+async function loadScript(urls){
+  for(const u of urls){try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src=u+'pyodide.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return u}catch(e){}}
+  throw new Error('Não consegui baixar o Python. Provavelmente a rede da escola bloqueia o site cdn.jsdelivr.net.')}
+async function boot(){
+  try{
+    out('Baixando o Python (uns 10 MB, só na primeira vez)…','s');
+    const base=await loadScript(['https://cdn.jsdelivr.net/pyodide/v0.27.7/full/','https://cdn.jsdelivr.net/npm/pyodide@0.27.7/','https://cdn.jsdelivr.net/pyodide/v0.26.4/full/']);
+    py=await loadPyodide({indexURL:base,stdout:s=>out(s),stderr:s=>out(s,'e')});
+    await py.loadPackage('micropip');py.runPython(BOOT);runCode=py.globals.get('_runcode');
+    out('Python '+py.version+' pronto. Escreva o código e aperte Ctrl+Enter.\nPacotes: import micropip  e depois  await micropip.install("nome")','s');
+    $('st').textContent='Pronto';$('st').style.color='#35e07f';$('run').disabled=false;lint();ed.focus();
+    log('Fico de olho no seu código enquanto você digita: marco os erros, explico o que quebrou e dou dicas. Usa os botões ou me pergunta!');
+  }catch(e){
+    $('st').textContent='Erro';$('st').style.color='#ff7b72';
+    out('Falhou ao iniciar:\n'+(e.message||e)+'\n\nConfirme a internet. Se a rede da escola bloqueia o site, use uma alternativa online.','e');
+    speak('Não consegui acordar o Python. Confira a internet e recarregue.','worry')}}
+async function run(){
+  if(!py||busy)return;
+  files[curFile]=ed.value;
+  const bad=lint().find(p=>p.s==='e');errLn=0;
+  if(bad){errLn=bad.l;gutter();goLine(bad.l,true);out(`▶ Não rodou: erro de escrita na linha ${bad.l} de ${curFile}.`,'e');
+    lastErr={t:'SyntaxError',m:bad.m,tb:'SyntaxError: '+bad.m};log(`🧐 **SyntaxError** na linha ${bad.l}\n${bad.m}\n${pick(V.close)}`);speak('Desmontou antes de rodar! Olha a linha marcada. 😬','worry');return}
+  busy=true;$('run').disabled=true;out(`▶ Executando ${curFile}…`,'s');speak('Rodando… ⚙️','think');
+  try{
+    py.globals.set('_files_json',JSON.stringify(files));
+    py.runPython('_sync_files(_files_json)');
+    try{await py.loadPackagesFromImports(Object.values(files).join('\n'))}catch(_){}
+    const r=await runCode(files[curFile],curFile);
+    if(r){const e=JSON.parse(r);lastErr=e;out(e.tb,'e');
+      const mesmoArq=!e.f||e.f===curFile;
+      if(e.l&&mesmoArq){errLn=e.l;gutter();goLine(e.l,true)}
+      const onde=e.l?` na linha ${e.l}${!mesmoArq?' de '+e.f:''}`:'';
+      log(`🧐 **${e.t}**${onde}\n${explain(e.t,e.m)}\n${pick(V.close)}`);
+      speak(e.l?`Glitch na linha ${e.l}! Bora caçar esse bug?`:'Glitch! Bora caçar esse bug?','worry')}
+    else{lastErr=null;out('✔ Finalizado sem erros','u');speak(pick(V.ok),'happy');if(Math.random()<.35)tip()}
+  }catch(err){out(String(err.message||err),'e')}
+  busy=false;$('run').disabled=false;
+}
+function reset(){if(py){py.runPython('_reset()');out('Variáveis reiniciadas.','s')}}
+if(loadProject()){$('savelbl').textContent='projeto restaurado ✓';$('savelbl').style.color='var(--gr)'}
+window.addEventListener('beforeunload',saveProject);
+renderTabs();loadAiCfg();gutter();boot();
+</script>
+</body>
+</html>
